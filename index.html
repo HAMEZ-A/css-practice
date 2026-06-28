@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="calculator">
+        <input type="text" class="display" id="display" value="0" readonly>
+
+
+        <div class="buttons-grid">
+
+
+            <button class="clear">Clear</button>
+            <button class="operator">/</button>
+            <button class="operator">*</button>
+
+
+            <button class="digit">7</button>
+            <button class="digit">8</button>
+            <button class="digit">9</button>
+            <button class="operator">-</button>
+
+
+            <button class="digit">4</button>
+            <button class="digit">5</button>
+            <button class="digit">6</button>
+            <button class="operator">+</button>
+
+
+            <button class="digit">1</button>
+            <button class="digit">2</button>
+            <button class="digit">3</button>
+            <button class="equals" style="grid-row: span 2; height: 110px;">=</button>
+
+
+            <button class="digits" style="grid-column: span 2;">0</button>
+            <button class="digit">.</button>
+
+        </div>
+    </div>
+
+</body>
+<script>
+    const add = function (a, b) {
+        return a + b;
+    };
+    const sub = function (a, b) {
+        return a - b;
+    };
+    const multiply = function (a, b) {
+        return a * b;
+    };
+
+    const divide = function (a, b) {
+        if (b === 0) {
+            return "Error: cannot divide by Zero";
+        }
+        return a / b;
+    };
+
+    let firstNumber = "";
+    let operator = "";
+    let secondNumber = "";
+    let shouldResetDisplay = false;
+
+    const operate = function (operator, firstNumber, secondNumber) {
+        const n1 = Number(firstNumber);
+        const n2 = Number(secondNumber);
+
+        switch (operator) {
+            case "+":
+                return add(n1, n2);
+            case '-':
+                return sub(n1, n2);
+            case '*':
+                return multiply(n1, n2);
+            case '/':
+                return divide(n1, n2);
+            default:
+                return "Invalid Operator";
+        }
+    };
+
+    const display = document.getElementById("display");
+    const digitButtons = document.querySelectorAll(".digit");
+    const operatorButtons = document.querySelectorAll(".operator");
+    const equalsButtons = document.querySelector(".equals");
+    const clearButton = document.querySelector(".clear");
+
+    const handleDigitClick = function (digitValue) {
+        if (shouldResetDisplay) {
+            firstNumber = "";
+            shouldResetDisplay = false;
+        }
+        if (digitValue === '.' && display.value.includes('.')) {
+            if (operator === "" && firstNumber.includes('.')) return;
+            if (operator !== "" && secondNumber.includes('.')) return;
+        }
+        if (operator === "") {
+            firstNumber += digitValue;
+            display.value = firstNumber;
+        }
+        else {
+            secondNumber += digitValue;
+            display.value = secondNumber;
+        }
+    };
+
+    const handleOperatorClick = function (chosenOperator) {
+        if (firstNumber !== "" && secondNumber === "") {
+            operator = chosenOperator;
+            return;
+        }
+
+        if (firstNumber !== "" && secondNumber !== "") {
+            evaluateResult();
+        }
+
+        operator = chosenOperator;
+        shouldResetDisplay = false;
+    };
+
+    const evaluateResult = function () {
+        if (firstNumber === "" || operator === "" || secondNumber === "") return;
+
+        const result = operate(operator, firstNumber, secondNumber);
+
+        display.value = result;
+
+        firstNumber = result.toString();
+        operator = "";
+        secondNumber = "";
+        shouldResetDisplay = true;
+
+    };
+
+    const clearCalculator = function () {
+        firstNumber = "";
+        operator = "";
+        secondNumber = "";
+        shouldResetDisplay = false;
+        display.value = "0";
+    };
+
+    digitButtons.forEach(button => {
+        button.addEventListener('click', () => handleDigitClick(button.textContent.trim()));
+    });
+
+    operatorButtons.forEach(button => {
+        button.addEventListener('click', () => handleOperatorClick(button.textContent.trim()));
+    });
+
+    equalsButtons.addEventListener('click', evaluateResult);
+    clearButton.addEventListener('click', clearCalculator);
+</script>
+
+</html>
